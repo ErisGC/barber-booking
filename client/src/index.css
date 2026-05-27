@@ -1,0 +1,11 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  @apply bg-wood text-white font-sans;
+}
+
+#root {
+  @apply min-h-screen;
+}

@@ -1,0 +1,112 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  email        String    @unique
+  name         String?
+  authProvider String
+  providerSub  String
+  role         String    @default("CUSTOMER")
+  bookings     Booking[]
+  receipts     Receipt[]
+  createdAt    DateTime  @default(now())
+}
+
+model Service {
+  id             Int             @id @default(autoincrement())
+  name           String          @unique
+  description    String?
+  priceCents     Int
+  durationMin    Int
+  active         Boolean         @default(true)
+  bookings       Booking[]
+  bookingIntents BookingIntent[]
+  createdAt      DateTime        @default(now())
+}
+
+model WorkingHour {
+  id        Int     @id @default(autoincrement())
+  dayOfWeek Int
+  startTime String
+  endTime   String
+  active    Boolean @default(true)
+
+  @@unique([dayOfWeek, startTime, endTime], name: "dayOfWeek_startTime_endTime")
+}
+
+model Booking {
+  id                    Int            @id @default(autoincrement())
+  user                  User           @relation(fields: [userId], references: [id])
+  userId                Int
+  service               Service        @relation(fields: [serviceId], references: [id])
+  serviceId             Int
+  date                  DateTime
+  startTime             String
+  endTime               String
+  status                String         @default("PENDING_PAYMENT")
+  paymentStatus         String         @default("UNPAID")
+  stripeSessionId       String?
+  stripePaymentIntentId String?
+  reminderSent          Boolean        @default(false)
+  createdAt             DateTime       @default(now())
+  bookingIntent         BookingIntent?
+  receipts              Receipt[]
+
+  @@unique([date, startTime], name: "date_startTime")
+}
+
+model Announcement {
+  id        Int      @id @default(autoincrement())
+  title     String
+  content   String
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model Receipt {
+  id              Int      @id @default(autoincrement())
+  booking         Booking  @relation(fields: [bookingId], references: [id])
+  bookingId       Int
+  user            User     @relation(fields: [userId], references: [id])
+  userId          Int
+  reference       String   @unique
+  amountPaidCents Int
+  remainingCents  Int
+  depositPercent  Int
+  currency        String   @default("AUD")
+  createdAt       DateTime @default(now())
+}
+
+model BookingIntent {
+  id                    Int      @id @default(autoincrement())
+  service               Service  @relation(fields: [serviceId], references: [id])
+  serviceId             Int
+  booking               Booking? @relation(fields: [bookingId], references: [id])
+  bookingId             Int?     @unique
+  date                  DateTime
+  startTime             String
+  endTime               String
+  depositPercent        Int
+  amountExpectedCents   Int
+  customerEmail         String
+  customerName          String?
+  customerProviderSub   String?
+  reference             String   @unique
+  status                String   @default("CREATED")
+  stripeSessionId       String?  @unique
+  stripePaymentIntentId String?  @unique
+  expiresAt             DateTime
+  lastError             String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@index([date, startTime])
+  @@index([status, expiresAt])
+}

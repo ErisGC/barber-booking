@@ -1,0 +1,53 @@
+# Dependencias
+node_modules/
+**/node_modules/
+
+# Builds
+dist/
+build/
+.next/
+out/
+
+# Logs y artefactos de ejecución
+*.log
+*.pid
+*.err.log
+*.out.log
+logs/
+phase1-server.*
+run-check.*
+
+# Variables de entorno (NUNCA al repo)
+.env
+.env.*
+!.env.example
+!.env.template
+
+# Prisma generated
+**/generated/prisma
+prisma/migrations/dev.db*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+!.vscode/extensions.json
+.idea/
+*.swp
+*.suo
+
+# Coverage / tests
+coverage/
+*.lcov
+
+# TypeScript / caches
+*.tsbuildinfo
+.turbo/
+.cache/
+.parcel-cache/
+
+# Lock files alternos (mantenemos package-lock.json)
+yarn.lock
+pnpm-lock.yaml
